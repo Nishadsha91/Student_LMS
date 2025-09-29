@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}All Courses | Student LMS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4 text-center fw-bold">Available Courses</h2>
+  
+    <form method="get" class="row mb-4">
+        <div class="col-md-4 col-sm-6 mb-2">
+            <input type="text" name="q" class="form-control"
+                placeholder="Search courses..."
+                value="{{ request.GET.q }}">
+        </div>
+        <div class="col-md-4 col-sm-6 mb-2">
+            <input type="text" name="tags" class="form-control"
+                placeholder="Search by tags..."
+                value="{{ request.GET.tags }}">
+        </div>
+        <div class="col-md-4 col-sm-6 mb-2">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for value, label in categories %}
+                    <option value="{{ value }}"
+                        {% if request.GET.category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 text-center mt-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{% url 'course_list' %}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+
+    <hr>
+
+    {% if courses %}
+    <div class="row">
+        {% for course in courses %}
+        <div class="col-md-4 col-sm-6 col-12 mb-4">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: 12px; transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">{{ course.title }}</h5>
+                    <p class="card-text">{{ course.description|truncatewords:20 }}{% if course.description|length > 20 %}…{% endif %}</p>
+                    <p class="text-muted small mb-2">
+                        <strong>Category:</strong> {{ course.get_category_display }} <br>
+                        <strong>Level:</strong> {{ course.get_level_display }}
+                    </p>
+                    {% if course.tags %}
+                    <p>
+                        {% for tag in course.tags %}
+                            <span class="badge bg-info text-dark">{{ tag }}</span>
+                        {% endfor %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white text-center border-0">
+                    <a href="{% url 'course_detail' course.id %}" class="btn btn-primary w-100 btn-sm">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="text-center text-muted">No courses found.</p>
+    {% endif %}
+</div>
+
+<script>
+    // Add hover effect for cards
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translateY(-5px)';
+            card.style.boxShadow = '0 20px 40px rgba(0,0,0,0.15)';
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translateY(0)';
+            card.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
+        });
+    });
+</script>
+{% endblock %}

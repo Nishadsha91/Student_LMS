@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}My Courses | Student LMS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4 text-center fw-bold">My Courses</h2>
+    <div class="row">
+        {% for enrollment in enrollments %}
+        <div class="col-md-4 col-sm-6 col-12 mb-4">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: 12px; transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-primary fw-bold mb-2">{{ enrollment.course.title }}</h5>
+                    <p class="card-text text-muted flex-grow-1">{{ enrollment.course.description|truncatewords:20 }}{% if enrollment.course.description|length > 20 %}…{% endif %}</p>
+                    <a href="{% url 'watch_course' enrollment.course.id %}" class="btn btn-primary mt-3 w-100">
+                        <i class="fas fa-play-circle me-1"></i> Go to Course
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <div class="col-12 text-center text-muted mt-5">
+                <p>You haven't enrolled in any courses yet.</p>
+                <a href="{% url 'home' %}" class="btn btn-success mt-3">
+                    Browse Courses
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Add hover effect to cards
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translateY(-5px)';
+            card.style.boxShadow = '0 20px 40px rgba(0,0,0,0.15)';
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translateY(0)';
+            card.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
+        });
+    });
+</script>
+{% endblock %}

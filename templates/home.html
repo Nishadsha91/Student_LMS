@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Student LMS{% endblock %}
+
+{% block content %}
+
+<div class="hero-section text-white bg-primary py-5">
+    <div class="container text-center">
+        <h1 class="fade-in mb-3"><i class="fas fa-graduation-cap"></i> Welcome to Student LMS</h1>
+        <p class="lead fade-in mb-4">Your gateway to quality education and learning management</p>
+        
+        {% if not user.is_authenticated %}
+        <div class="fade-in">
+            <a href="{% url 'register' %}" class="btn btn-light btn-lg me-2 shadow-sm">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg shadow-sm">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+        {% else %}
+        <div class="fade-in">
+            <a href="{% url 'course_list' %}" class="btn btn-light btn-lg shadow-sm">
+                <i class="fas fa-chalkboard-teacher"></i> Browse Courses
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<hr class="my-5">
+
+<div class="container my-5">
+    <h2 class="text-center mb-4">🎯 Featured Courses</h2>
+    <div class="row">
+        {% for course in courses %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ course.title }}</h5>
+                    <p class="card-text flex-grow-1">{{ course.description|truncatechars:100 }}</p>
+                    <p class="text-muted small">
+                        <strong>Category:</strong> {{ course.get_category_display }}
+                    </p>
+                    <a href="{% url 'course_detail' course.id %}" class="btn btn-primary mt-auto">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

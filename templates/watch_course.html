@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load video_filters %}
+
+{% block title %}{{ course.title }} | Lessons{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">{{ course.title }} - Lessons</h2>
+        <a href="{% url 'my_courses' %}" class="btn btn-outline-primary btn-sm">⬅ Back</a>
+    </div>
+
+    {% for lesson in lessons %}
+    <div class="card mb-4 shadow-lg border-0">
+        <div class="card-body">
+            <h4 class="card-title mb-3 fw-semibold">{{ lesson.title }}</h4>
+
+            {% if lesson.video_url %}
+            <div class="d-flex justify-content-center mb-3">
+                <div class="ratio ratio-16x9" style="max-width: 800px; width: 100%;">
+                    <iframe src="{{ lesson.video_url|youtube_embed }}"
+                            class="rounded"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div>
+                    {% if lesson.pdf %}
+                        <a href="{{ lesson.pdf }}" target="_blank" class="btn btn-outline-info btn-sm">
+                            📄 Download PDF
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div>
+                    {% if lesson.completion %}
+                        {% if lesson.completion.completed %}
+                            <a href="{% url 'toggle_completion' lesson.id %}" 
+                               class="btn btn-success btn-sm rounded-pill px-4">
+                                ✅ Completed
+                            </a>
+                        {% else %}
+                            <a href="{% url 'toggle_completion' lesson.id %}" 
+                               class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                                Mark as Completed
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'toggle_completion' lesson.id %}" 
+                           class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                            Mark as Completed
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-center text-muted">No lessons available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
